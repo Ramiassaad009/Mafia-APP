@@ -1,0 +1,98 @@
+/*
+VOICE  noir party game: smoky, dramatic, gold on black
+IDEA   a deck of 1940s mob playing cards dealt under a single lamp
+PICTURE the role card itself, big and centred, flips on hold
+COLOUR near-black ground, blood red for mafia, aged gold trim, ink-blue for citizens
+TYPE   Reem Kufi for names, Cairo for text
+*/
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E,U+2010-2011,U+204F,U+2E41}
+@font-face{font-family:Cairo;src:url(fonts/cairo-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Cairo;src:url(fonts/cairo-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Kufi;src:url(fonts/reem-kufi-arabic-700-normal.woff2) format("woff2");font-weight:700}
+
+:root{--bg:#0c0a0a;--bg2:#171212;--line:#2c2222;--ink:#f3ebe0;--mute:#a8998a;--red:#b3121b;--red2:#e0323b;--gold:#d4a441;--gold2:#f1d27f;--blue:#1d3b5c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;
+  background:radial-gradient(120% 70% at 50% 0%,#2a1414 0%,var(--bg) 60%) fixed}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+.top{display:flex;align-items:center;justify-content:space-between;height:48px}
+.brand{font:700 20px Kufi,Cairo,sans-serif;color:var(--gold);letter-spacing:0}
+.backbtn{width:44px;height:44px;border:0;background:none;color:var(--gold);font-size:34px;line-height:1;transform:scaleX(-1)}
+.net span{display:block;width:10px;height:10px;border-radius:50%;background:#555;margin:17px}
+.net.on span{background:#3fbf6a;box-shadow:0 0 8px #3fbf6a}.net.wait span{background:var(--gold);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.hidden{display:none!important}
+.screen{display:none;flex-direction:column;gap:14px;padding-top:6px;animation:in .25s ease}
+.screen.show{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{height:210px;display:flex;justify-content:center}.hero svg{height:100%;width:auto}
+.logo{font:700 64px/1 Kufi,Cairo,sans-serif;color:var(--gold);text-align:center;margin:0;text-shadow:0 3px 0 #5a1010,0 0 30px #b3121b66}
+.tag{text-align:center;color:var(--mute);margin:-6px 0 6px}
+h2{font:700 28px/1.2 Kufi,Cairo,sans-serif;color:var(--gold);margin:4px 0;text-align:center}
+h3{font-size:15px;color:var(--mute);margin:10px 0 -4px;font-weight:700}
+.field{display:flex;flex-direction:column;gap:6px;color:var(--mute);font-size:14px}
+input{font:inherit;font-size:18px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}
+input:focus{border-color:var(--gold)}
+.btn{font:700 18px Cairo,sans-serif;min-height:54px;border-radius:16px;border:1px solid transparent;color:var(--ink);padding:10px 16px;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
+.btn.red{background:linear-gradient(180deg,var(--red2),var(--red));box-shadow:0 6px 18px #b3121b55,inset 0 1px 0 #ff8a8a55}
+.btn.ghost{background:transparent;border-color:var(--gold);color:var(--gold)}
+.btn.link{background:none;color:var(--gold2);min-height:44px;text-decoration:underline}
+.msg{min-height:1.4em;text-align:center;color:var(--red2);margin:0;font-weight:700}
+.msg.ok{color:var(--gold2)}
+.hint{text-align:center;color:var(--mute);margin:0;font-size:15px}.hint.strong{color:var(--ink)}
+.row,.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:58px}
+.row.muted{background:none;border-style:dashed}
+.row b{font-size:22px;color:var(--gold2)}
+small{color:var(--mute);font-size:13px;font-weight:400}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:24px;line-height:1}
+.stepper b{min-width:36px;text-align:center}
+.opt em{font-style:normal;font-size:13px;color:var(--gold);border:1px solid var(--gold);border-radius:99px;padding:1px 10px}
+.opt input{display:none}
+.opt i{width:50px;height:30px;border-radius:99px;background:#3a2e2e;position:relative;flex:none;transition:.2s}
+.opt i::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#bbb;transition:.2s}
+.opt input:checked+i{background:var(--red)}.opt input:checked+i::after{right:23px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chip{font-size:14px;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg2)}
+.chip.m{border-color:var(--red);color:#ffb3b3}.chip.c{border-color:#3b6a9a;color:#bcd6f2}
+.code{font:700 64px/1 Cairo,monospace;letter-spacing:12px;text-align:center;color:var(--gold2);direction:ltr;padding:10px 0;text-shadow:0 0 24px #d4a44155}
+.code-in{font-size:44px;text-align:center;letter-spacing:16px;direction:ltr;padding:14px}
+.count{text-align:center;font-size:18px}.count b{color:var(--gold2);font-size:26px}
+.players{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.players li{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden}
+.players li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.players li.me{border-color:var(--gold)}
+.players li button{border:0;background:none;color:var(--mute);font-size:20px;width:32px;height:32px}
+.spinner{width:54px;height:54px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);margin:20px auto 0;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* CARD */
+.card-wrap{perspective:1200px;display:flex;justify-content:center;margin:6px 0;touch-action:none}
+.card{width:min(76vw,330px);aspect-ratio:5/7;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 20px 50px #000c,0 0 0 1px #000}
+.face.front{transform:rotateY(180deg)}
+.face svg.frame{position:absolute;inset:0;width:100%;height:100%}
+.back{background:#130c0c}
+.front{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8% 13% 14%}
+.front.m{background:radial-gradient(90% 60% at 50% 35%,#5c0f14,#1a0607 75%)}
+.front.c{background:radial-gradient(90% 60% at 50% 35%,#21466d,#0a1422 75%)}
+.front .team{position:relative;font-size:13px;font-weight:700;border-radius:99px;padding:1px 12px;margin-top:2%}
+.front.m .team{background:#b3121b;color:#fff}.front.c .team{background:#d4a441;color:#1b1206}
+.front .art{position:relative;width:70%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.front .art svg{width:100%;height:auto;max-height:100%}
+.front .rname{position:relative;font:700 clamp(28px,9vw,40px)/1.1 Kufi,Cairo,sans-serif;color:var(--gold2);margin:2% 0 2%;text-shadow:0 2px 0 #000}
+.front .rdesc{position:relative;font-size:clamp(12.5px,3.4vw,14.5px);line-height:1.45;color:#efe4d4}
+.front .mates{position:relative;font-size:12.5px;color:#ffc9c9;margin-top:4px;font-weight:700;line-height:1.5}
+
+.roles{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.roles li{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.roles li.m{border-inline-start:4px solid var(--red)}.roles li.c{border-inline-start:4px solid #3b6a9a}
+.roles li b{font-weight:700}.roles li span{color:var(--gold2)}
+.night{margin:0;padding-inline-start:22px;color:#e8dccb;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:20px;z-index:9}
+.sheet-box{background:var(--bg2);border:1px solid var(--gold);border-radius:20px;padding:20px;width:100%;max-width:480px;text-align:center}
+.sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

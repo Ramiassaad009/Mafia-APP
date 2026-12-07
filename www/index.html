@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c0a0a">
+<title>مافيا</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <button class="backbtn hidden" id="backBtn" aria-label="رجوع">‹</button>
+    <div class="brand">مافيا</div>
+    <div class="net" id="net" title="الاتصال"><span></span></div>
+  </header>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="hero" id="heroArt"></div>
+    <h1 class="logo">مافيا</h1>
+    <p class="tag">مين المافيا بيناتنا؟</p>
+    <label class="field">
+      <span>اسمك</span>
+      <input id="nameIn" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+    </label>
+    <button class="btn red" id="goCreate">إنشاء لعبة</button>
+    <button class="btn ghost" id="goJoin">انضمام للعبة</button>
+    <button class="btn link hidden" id="resumeBtn">متابعة اللعبة الحالية</button>
+    <p class="msg" id="homeMsg"></p>
+  </section>
+
+  <!-- CREATE -->
+  <section class="screen" id="s-create">
+    <h2>لعبة جديدة</h2>
+    <div class="row">
+      <span>عدد اللاعبين</span>
+      <div class="stepper"><button data-step="total:-1">−</button><b id="vTotal">8</b><button data-step="total:1">+</button></div>
+    </div>
+    <div class="row">
+      <span>عدد المافيا <small>(حد أقصى ٣)</small></span>
+      <div class="stepper"><button data-step="mafia:-1">−</button><b id="vMafia">2</b><button data-step="mafia:1">+</button></div>
+    </div>
+    <div class="row muted">
+      <span>عدد المواطنين</span><b id="vCit">6</b>
+    </div>
+
+    <h3>الشخصيات الخاصة للمواطنين</h3>
+    <div class="opt on fixed"><span>العمدة</span><em>إلزامي</em></div>
+    <div class="opt on fixed"><span>الإسعاف</span><em>إلزامي</em></div>
+    <label class="opt"><span>الولد الصالح</span><input type="checkbox" id="oGood" checked><i></i></label>
+    <label class="opt"><span>المحقق</span><input type="checkbox" id="oDet" checked><i></i></label>
+
+    <h3>المضيف</h3>
+    <label class="opt"><span>أنا الراوي <small>(ما بلعب، بشوف كل الأدوار)</small></span><input type="checkbox" id="oNarr" checked><i></i></label>
+
+    <div class="chips" id="rolePreview"></div>
+    <p class="msg" id="createMsg"></p>
+    <button class="btn red" id="doCreate">إنشاء</button>
+  </section>
+
+  <!-- JOIN -->
+  <section class="screen" id="s-join">
+    <h2>انضمام للعبة</h2>
+    <p class="hint">اطلب رمز اللعبة من المضيف</p>
+    <input id="codeIn" class="code-in" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
+    <button class="btn red" id="doJoin">انضمام</button>
+    <p class="msg" id="joinMsg"></p>
+  </section>
+
+  <!-- HOST LOBBY -->
+  <section class="screen" id="s-lobby">
+    <p class="hint">رمز اللعبة</p>
+    <div class="code" id="lobbyCode">----</div>
+    <p class="hint">خلّي اللاعبين يفتحوا التطبيق ويضغطوا «انضمام» ويكتبوا الرمز</p>
+    <div class="count"><b id="lobbyCount">0</b> / <span id="lobbyTotal">0</span> لاعب</div>
+    <ul class="players" id="lobbyList"></ul>
+    <p class="msg" id="lobbyMsg"></p>
+    <button class="btn red" id="dealBtn" disabled>وزّع البطاقات</button>
+    <button class="btn ghost" id="endBtn1">إلغاء اللعبة</button>
+  </section>
+
+  <!-- PLAYER WAIT -->
+  <section class="screen" id="s-wait">
+    <div class="spinner"></div>
+    <h2>بانتظار المضيف</h2>
+    <p class="hint">اللعبة <b id="waitCode"></b> · <span id="waitCount"></span></p>
+    <ul class="players" id="waitList"></ul>
+    <button class="btn ghost" id="leaveBtn">خروج</button>
+  </section>
+
+  <!-- CARD -->
+  <section class="screen" id="s-card">
+    <p class="hint" id="roundLbl"></p>
+    <div class="card-wrap" id="cardWrap">
+      <div class="card" id="card">
+        <div class="face back" id="cardBack"></div>
+        <div class="face front" id="cardFront"></div>
+      </div>
+    </div>
+    <p class="hint strong" id="holdHint">اضغط مطوّلاً على البطاقة لتشوف دورك — وما تخلّي حدا يشوف!</p>
+    <div id="hostPlayCtl" class="hidden">
+      <button class="btn red" id="redealBtn2">جولة جديدة (توزيع جديد)</button>
+      <button class="btn ghost" id="endBtn2">إنهاء اللعبة</button>
+    </div>
+    <button class="btn ghost" id="leaveBtn2">خروج</button>
+  </section>
+
+  <!-- NARRATOR -->
+  <section class="screen" id="s-narr">
+    <h2>شاشة الراوي</h2>
+    <p class="hint" id="narrRound"></p>
+    <ul class="roles" id="narrList"></ul>
+    <h3>ترتيب الليل</h3>
+    <ol class="night">
+      <li>الكل يغمض عيونه.</li>
+      <li>المافيا تفتح عيونها وتختار ضحية — <b>شيخ المافيا</b> يحسم القرار.</li>
+      <li><b>مافيا تسكيت</b> يختار لاعب يسكّته بكرا.</li>
+      <li><b>المحقق</b> يأشّر على لاعب، والراوي بيجاوبه: مافيا أو لأ.</li>
+      <li><b>الإسعاف</b> يختار لاعب ينقذه من القتل.</li>
+      <li>الصبح: الراوي يعلن مين انقتل ومين مسكّت، وبيبلش النقاش والتصويت — صوت <b>العمدة</b> بصوتين.</li>
+    </ol>
+    <button class="btn red" id="redealBtn">جولة جديدة (توزيع جديد)</button>
+    <button class="btn ghost" id="endBtn3">إنهاء اللعبة</button>
+  </section>
+
+  <div class="sheet hidden" id="sheet">
+    <div class="sheet-box">
+      <p id="sheetText"></p>
+      <div class="sheet-btns"><button class="btn red" id="sheetYes">نعم</button><button class="btn ghost" id="sheetNo">لا</button></div>
+    </div>
+  </div>
+</div>
+<script src="lib/mqtt.min.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

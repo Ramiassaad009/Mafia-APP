@@ -1,0 +1,8 @@
+{
+  "appId": "com.mafiagame.lb",
+  "appName": "مافيا",
+  "webDir": "www",
+  "backgroundColor": "#0c0a0a",
+  "android": { "backgroundColor": "#0c0a0a" },
+  "ios": { "backgroundColor": "#0c0a0a", "contentInset": "never" }
+}
