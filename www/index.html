@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0c0a0a">
 <title>مافيا</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مافيا">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,6 +58,7 @@
     <div class="opt on fixed"><span>الإسعاف</span><em>إلزامي</em></div>
     <label class="opt"><span>الولد الصالح</span><input type="checkbox" id="oGood" checked><i></i></label>
     <label class="opt"><span>المحقق</span><input type="checkbox" id="oDet" checked><i></i></label>
+    <label class="opt"><span>قناص الصالحين</span><input type="checkbox" id="oSnip" checked><i></i></label>
 
     <h3>المضيف</h3>
     <label class="opt"><span>أنا الراوي <small>(ما بلعب، بشوف كل الأدوار)</small></span><input type="checkbox" id="oNarr" checked><i></i></label>
@@ -119,6 +127,7 @@
       <li><b>مافيا تسكيت</b> يختار لاعب يسكّته بكرا.</li>
       <li><b>المحقق</b> يأشّر على لاعب، والراوي بيجاوبه: مافيا أو لأ.</li>
       <li><b>الإسعاف</b> يختار لاعب ينقذه من القتل.</li>
+      <li><b>قناص الصالحين</b> إذا بدّه يقنص (مرة وحدة باللعبة) بيأشّر على لاعب.</li>
       <li>الصبح: الراوي يعلن مين انقتل ومين مسكّت، وبيبلش النقاش والتصويت — صوت <b>العمدة</b> بصوتين.</li>
     </ol>
     <button class="btn red" id="redealBtn">جولة جديدة (توزيع جديد)</button>
@@ -135,5 +144,11 @@
 <script src="lib/mqtt.min.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>
+<script>
+// offline cache + installable; skipped inside the Android/iPhone app build
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
+  navigator.serviceWorker.register('sw.js').catch(function () {});
+}
+</script>
 </body>
 </html>

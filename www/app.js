@@ -7,6 +7,7 @@ const ROLES = {
   mayor:    { name: 'العمدة', team: 'c', desc: 'صوتك بالتصويت بيحسب صوتين. ساعد المواطنين يكشفوا المافيا.' },
   medic:    { name: 'الإسعاف', team: 'c', desc: 'كل ليلة بتختار لاعب تنقذه من القتل.' },
   goodboy:  { name: 'الولد الصالح', team: 'c', desc: 'مواطن صالح. إذا طلعت من اللعبة، بتختار لاعب يطلع معك.' },
+  sniper:   { name: 'قناص الصالحين', team: 'c', desc: 'مرة وحدة باللعبة فيك تقنص لاعب بتشك إنه مافيا. فكّر منيح قبل ما تطلق!' },
   detective:{ name: 'المحقق', team: 'c', desc: 'كل ليلة بتأشّر على لاعب، والراوي بيقلّك إذا هو مافيا أو لأ.' },
   citizen:  { name: 'مواطن', team: 'c', desc: 'مواطن عادي. ناقش، راقب، وصوّت صح لتكشفوا المافيا.' }
 };
@@ -115,14 +116,15 @@ function ask(text) {
 /* ================= CREATE SCREEN ================= */
 const cfg = { total: 8, mafia: 2 };
 function cfgRoles() {
-  const good = $('oGood').checked, det = $('oDet').checked;
+  const good = $('oGood').checked, det = $('oDet').checked, snip = $('oSnip').checked;
   const roles = MAFIA_ORDER.slice(0, cfg.mafia);
   const cit = ['mayor', 'medic'];
   if (good) cit.push('goodboy');
   if (det) cit.push('detective');
+  if (snip) cit.push('sniper');
   const citN = cfg.total - cfg.mafia;
   while (cit.length < citN) cit.push('citizen');
-  return { roles: roles.concat(cit), citN, special: (good ? 1 : 0) + (det ? 1 : 0) + 2 };
+  return { roles: roles.concat(cit), citN, special: (good ? 1 : 0) + (det ? 1 : 0) + (snip ? 1 : 0) + 2 };
 }
 function renderCreate() {
   cfg.total = Math.max(4, Math.min(20, cfg.total));
@@ -144,7 +146,7 @@ function renderCreate() {
 document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
   const [k, d] = b.dataset.step.split(':'); cfg[k] += +d; renderCreate();
 }));
-['oGood', 'oDet', 'oNarr'].forEach(id => $(id).addEventListener('change', renderCreate));
+['oGood', 'oDet', 'oSnip', 'oNarr'].forEach(id => $(id).addEventListener('change', renderCreate));
 
 /* ================= HOST ================= */
 let H = null; // host state
@@ -185,7 +187,7 @@ async function createGame() {
   if (!code) { msg('createMsg', 'صار خطأ، جرّب مرة تانية'); $('doCreate').disabled = false; return; }
   H = {
     code, idx: net.idx, total: cfg.total, mafia: cfg.mafia,
-    good: $('oGood').checked, det: $('oDet').checked, narr: $('oNarr').checked,
+    good: $('oGood').checked, det: $('oDet').checked, snip: $('oSnip').checked, narr: $('oNarr').checked,
     host: me.name, players: [], state: 'lobby', round: 0, roles: {}
   };
   if (!H.narr) H.players.push({ id: me.id, name: me.name });
@@ -257,6 +259,7 @@ function cfgRolesFor(h) {
   const r = MAFIA_ORDER.slice(0, h.mafia).concat(['mayor', 'medic']);
   if (h.good) r.push('goodboy');
   if (h.det) r.push('detective');
+  if (h.snip) r.push('sniper');
   while (r.length < h.total) r.push('citizen');
   return r;
 }

@@ -107,6 +107,17 @@ var ART = (function () {
     '<path d="M60 58 C72 46 92 44 106 48" stroke="#fff" stroke-width="5" fill="none" opacity=".35" stroke-linecap="round"/>'
   );
 
+  A.sniper = svg(
+    '<circle cx="100" cy="100" r="78" fill="#0e1c2c" stroke="url(#gGold)" stroke-width="9"/>' +
+    '<circle cx="100" cy="100" r="70" fill="#16324f"/>' +
+    '<circle cx="100" cy="100" r="46" fill="none" stroke="' + G2 + '" stroke-width="2.5" opacity=".8"/>' +
+    '<circle cx="100" cy="100" r="22" fill="none" stroke="' + G2 + '" stroke-width="2" opacity=".6"/>' +
+    '<path d="M100 26 V78 M100 122 V174 M26 100 H78 M122 100 H174" stroke="#f4efe6" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<path d="M92 60 H108 M92 140 H108 M60 92 V108 M140 92 V108" stroke="#f4efe6" stroke-width="2.5"/>' +
+    '<circle cx="100" cy="100" r="6" fill="' + R + '"/><circle cx="100" cy="100" r="11" fill="' + R + '" opacity=".3"/>' +
+    '<path d="M48 58 C62 42 84 34 104 36" stroke="#fff" stroke-width="5" fill="none" opacity=".25" stroke-linecap="round"/>'
+  );
+
   A.citizen = svg(
     '<path d="M28 200 C32 168 62 150 100 150 C138 150 168 168 172 200 Z" fill="url(#gBlue)" stroke="' + G + '" stroke-width="1.5"/>' +
     '<path d="M86 152 L100 172 L114 152" fill="#efe6d8"/>' +
