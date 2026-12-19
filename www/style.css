@@ -42,6 +42,7 @@ input:focus{border-color:var(--gold)}
 .btn.link{background:none;color:var(--gold2);min-height:44px;text-decoration:underline}
 .msg{min-height:1.4em;text-align:center;color:var(--red2);margin:0;font-weight:700}
 .msg.ok{color:var(--gold2)}
+.ver{text-align:center;color:#5d5149;font-size:13px;margin:0;direction:ltr}
 .hint{text-align:center;color:var(--mute);margin:0;font-size:15px}.hint.strong{color:var(--ink)}
 .row,.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:58px}
 .row.muted{background:none;border-style:dashed}

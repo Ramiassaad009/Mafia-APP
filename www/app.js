@@ -19,6 +19,8 @@ const BROKERS = [
   { url: 'wss://test.mosquitto.org:8081/mqtt', from: 8000, to: 9999 }
 ];
 const LOCAL = /local/.test(location.search);   // test mode: tabs on one device
+const NORETAIN = /noretain/.test(location.search); // test mode: broker keeps nothing
+const APP_VERSION = '1.2';
 
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
@@ -53,7 +55,7 @@ function makeNet(idx) {
     net.connect = async () => { setDot('on'); setTimeout(() => net.onConnect && net.onConnect(), 0); };
     net.pub = (t, obj, retain) => {
       const p = obj == null ? '' : JSON.stringify(obj);
-      if (retain) { if (p) localStorage.setItem('ret:' + t, p); else localStorage.removeItem('ret:' + t); }
+      if (retain && !NORETAIN) { if (p) localStorage.setItem('ret:' + t, p); else localStorage.removeItem('ret:' + t); }
       bc.postMessage({ t, p });
     };
     net.sub = (t, fn) => {
@@ -197,8 +199,12 @@ async function createGame() {
   show('s-lobby'); renderLobby();
 }
 
+let beat = null;
 function startHosting() {
   net.onConnect = () => { pubMeta(); pubLobby(); };
+  clearInterval(beat);
+  // heartbeat: keeps everyone in sync even if the relay server drops a message
+  beat = setInterval(() => { if (H && net && H.state !== 'ended') { pubMeta(); pubLobby(); } }, 4000);
   net.sub(base(H.code) + '/join', onJoin);
   net.sub(base(H.code) + '/leave', onLeave);
 }
@@ -215,6 +221,8 @@ function onJoin(m) {
   if (p) { p.name = name; }
   else if (H.state === 'lobby' && H.players.length < H.total) { H.players.push({ id: m.id, name }); buzz(30); }
   else { net.pub(base(H.code) + '/reply/' + m.id, { err: H.state === 'lobby' ? 'full' : 'started' }); return; }
+  net.pub(base(H.code) + '/reply/' + m.id, { ok: true, state: H.state, ts: Date.now() });
+  if (H.state === 'dealt') sendRole(m.id);
   pubLobby(); saveHost(); renderLobby();
 }
 function onLeave(m) {
@@ -247,13 +255,15 @@ function deal() {
   H.players.forEach((p, i) => H.roles[p.id] = roles[i]);
   H.state = 'dealt'; H.round++;
   const mafiaList = H.players.filter(p => ROLES[H.roles[p.id]].team === 'm').map(p => ({ id: p.id, name: p.name, role: H.roles[p.id] }));
-  H.players.forEach(p => {
-    const role = H.roles[p.id];
-    const mates = ROLES[role].team === 'm' ? mafiaList.filter(x => x.id !== p.id).map(x => ({ name: x.name, role: x.role })) : [];
-    net.pub(base(H.code) + '/role/' + p.id, { round: H.round, role, mates }, true);
-  });
+  H.players.forEach(p => sendRole(p.id));
   pubMeta(); pubLobby(); saveHost();
   hostView();
+}
+function sendRole(id) {
+  const role = H.roles[id]; if (!role) return;
+  const mates = ROLES[role].team === 'm'
+    ? H.players.filter(p => p.id !== id && ROLES[H.roles[p.id]].team === 'm').map(p => ({ name: p.name, role: H.roles[p.id] })) : [];
+  net.pub(base(H.code) + '/role/' + id, { round: H.round, role, mates }, true);
 }
 function cfgRolesFor(h) {
   const r = MAFIA_ORDER.slice(0, h.mafia).concat(['mayor', 'medic']);
@@ -291,6 +301,7 @@ async function endGame() {
     H.players.forEach(p => net.pub(base(H.code) + '/role/' + p.id, null, true));
     await sleep(400);
   }
+  clearInterval(beat);
   H = null; store.del('mafia_host'); closeNet();
   goHome('');
 }
@@ -314,26 +325,42 @@ async function joinGame(code, silent) {
     net = null; $('doJoin').disabled = false;
     msg('joinMsg', 'ما في اتصال بالإنترنت. تأكد من الواي فاي أو الداتا.'); if (silent) show('s-join'); return;
   }
-  const meta = await peekMeta(net, code);
-  if (!meta || meta.state === 'ended') {
-    closeNet(); $('doJoin').disabled = false; store.del('mafia_player');
-    show('s-join'); msg('joinMsg', 'ما في لعبة بهالرمز'); return;
-  }
-  P = { code, wasIn: false, round: 0 };
-  store.set('mafia_player', { code });
   const b = base(code);
-  net.sub(b + '/meta', m => { if (m.state === 'ended') kicked('المضيف أنهى اللعبة'); });
-  net.sub(b + '/lobby', onLobby);
-  net.sub(b + '/role/' + me.id, onRole);
+  const sess = P = { code, wasIn: false, round: 0, found: false };
+  const found = () => {
+    if (P !== sess || sess.found) return;
+    sess.found = true;
+    store.set('mafia_player', { code });
+    $('doJoin').disabled = false; msg('joinMsg', '');
+    $('waitCode').textContent = code;
+    if (!$('s-card').classList.contains('show')) show('s-wait');
+  };
+  net.sub(b + '/meta', m => {
+    if (P !== sess) return;
+    if (m.state === 'ended') { if (sess.found && (m.ts || 0) >= (sess.metaTs || 0)) kicked('المضيف أنهى اللعبة'); return; }
+    sess.metaTs = m.ts || 0; found();
+  });
+  net.sub(b + '/lobby', l => { if (P !== sess) return; if (l && l.state !== 'ended') found(); onLobby(l); });
+  net.sub(b + '/role/' + me.id, r => { if (P !== sess) return; found(); onRole(r); });
   net.sub(b + '/reply/' + me.id, m => {
-    if (m.err === 'full') kicked('اللعبة ممتلئة');
+    if (P !== sess) return;
+    if (m.ok) found();
+    else if (m.err === 'full') kicked('اللعبة ممتلئة');
     else if (m.err === 'started') kicked('اللعبة بلّشت من دونك');
   });
-  const hello = () => net && net.pub(b + '/join', { id: me.id, name: me.name });
-  net.onConnect = hello; hello();
-  $('doJoin').disabled = false; msg('joinMsg', '');
-  $('waitCode').textContent = code;
-  show('s-wait');
+  const hello = () => net && P === sess && net.pub(b + '/join', { id: me.id, name: me.name });
+  net.onConnect = hello;
+  msg('joinMsg', 'عم ندوّر على اللعبة…', true);
+  // keep asking the host until it answers (up to ~15 s)
+  const t0 = Date.now();
+  while (P === sess && !sess.found && Date.now() - t0 < (LOCAL ? 3000 : 15000)) {
+    hello();
+    await sleep(LOCAL ? 300 : 1500);
+  }
+  if (P === sess && !sess.found) {
+    P = null; closeNet(); $('doJoin').disabled = false; store.del('mafia_player');
+    show('s-join'); msg('joinMsg', 'ما لقينا اللعبة. تأكد من الرمز، وإنو المضيف فاتح التطبيق.');
+  }
 }
 function onLobby(l) {
   if (!P || !l || !Array.isArray(l.players)) return;
@@ -431,5 +458,6 @@ $('backBtn').addEventListener('click', () => goHome(''));
 $('nameIn').addEventListener('change', () => { me.name = $('nameIn').value.trim(); store.set('mafia_me', me); });
 
 $('heroArt').innerHTML = ART.sheikh;
+$('ver').textContent = 'v' + APP_VERSION;
 goHome('');
 }
